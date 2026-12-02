@@ -80,19 +80,35 @@ function normalizePartnerDish(item) {
   };
 }
 
+// Worker runtimes support manual redirect handling. A redirect is treated as a
+// provider failure, so the caller never forwards an authorization header.
+async function fetchProvider(url, options, timeout) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    return await fetch(url, { ...options, redirect: "manual", signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error("deepseek_request_timeout");
+    // Only log the transport error with endpoint strings and key-like values removed.
+    console.warn("Provider transport failure", String(error.message || error.name)
+      .replace(/https?:\/\/\S+|sk-[^\s]+/gi, "[redacted]").slice(0, 160));
+    throw new Error("deepseek_transport_error");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchPartnerCatalog(env, location) {
   const endpoint = new URL(env.MEITUAN_CATALOG_URL);
   if (endpoint.protocol !== "https:") throw new Error("Invalid adapter URL");
-  const response = await fetch(endpoint, {
+  const response = await fetchProvider(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: "Bearer " + env.MEITUAN_API_TOKEN,
     },
-    redirect: "error",
-    signal: AbortSignal.timeout(6500),
     body: JSON.stringify({ location }),
-  });
+  }, 6500);
   if (!response.ok) throw new Error("Partner catalog unavailable");
   const { items } = await response.json();
   if (!Array.isArray(items)) throw new Error("Invalid catalog");
@@ -122,14 +138,12 @@ async function rankDishes(env, matches, preference, previousIds, targetCount) {
     dish.id, dish.storeId, dish.name, dish.category, dish.price,
     dish.distance, dish.taste, dish.vegetarian === true, previous.has(dish.id),
   ]);
-  const response = await fetch("https://api.deepseek.com/chat/completions", {
+  const response = await fetchProvider("https://api.deepseek.com/chat/completions", {
     method: "POST",
     headers: {
       Authorization: "Bearer " + env.DEEPSEEK_API_KEY,
       "Content-Type": "application/json",
     },
-    redirect: "error",
-    signal: AbortSignal.timeout(22000),
     body: JSON.stringify({
       model: env.DEEPSEEK_MODEL || "deepseek-flash",
       response_format: { type: "json_object" },
@@ -143,14 +157,14 @@ async function rankDishes(env, matches, preference, previousIds, targetCount) {
         }) },
       ],
     }),
-  });
+  }, 22000);
   if (!response.ok) {
     const failure = await response.json().catch(() => ({}));
     const code = String(failure.error?.code || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 50);
     throw new Error("deepseek_http_" + response.status + (code ? "_" + code : ""));
   }
   const completion = await response.json();
-  const { ids } = JSON.parse(completion.choices?.[0]?.message?.content || "null");
+  const ids = JSON.parse(completion.choices?.[0]?.message?.content || "null")?.ids;
   if (!Array.isArray(ids)) throw new Error("deepseek_invalid_json");
 
   const byId = new Map(pool.map(dish => [dish.id, dish]));
