@@ -10,7 +10,7 @@
 <body>
   <header class="topbar"><div class="top-inner">
     <a class="brand" href="./" aria-label="吃啥罗盘首页"><span class="brand-icon" data-icon="bowl"></span><span class="brand-copy"><strong>吃啥罗盘</strong><small>FOOD COMPASS</small></span></a>
-    <nav aria-label="主导航"><button id="home" class="nav-active"><i data-icon="compass"></i><span>美食罗盘</span></button><button id="favorites"><i data-icon="heart"></i><span>我的收藏</span></button><button id="history"><i data-icon="history"></i><span>抽签记录</span></button></nav>
+    <nav aria-label="主导航"><button id="home" aria-label="美食罗盘" class="nav-active"><i data-icon="compass"></i><span>美食罗盘</span></button><button id="favorites" aria-label="我的收藏"><i data-icon="heart"></i><span>我的收藏</span></button><button id="history" aria-label="抽签记录"><i data-icon="history"></i><span>抽签记录</span></button></nav>
     <button class="location-button" id="location"><i data-icon="map-pin"></i><span id="location-label">上海 · 静安寺</span><i data-icon="chevron-down"></i></button>
   </div></header>
   <main class="container">
@@ -36,7 +36,7 @@
         <span class="board-spark spark-a" aria-hidden="true">✦</span><span class="board-spark spark-b" aria-hidden="true">✧</span><span class="board-spark spark-c" aria-hidden="true">✦</span><span class="board-spark spark-d" aria-hidden="true">✧</span>
         <div class="wheel-zone"><div class="wheel" id="wheel"><svg id="dial" viewBox="0 0 440 440" role="img" aria-label="本轮候选菜品罗盘"></svg><svg class="pointer" viewBox="0 0 46 57" aria-hidden="true"><path d="M4 13Q3 5 11 5L34 5Q43 5 41 14L26 51Q23 58 20 51Z" fill="#68301f" stroke="#512c19" stroke-width="3"/><path d="M5 9Q5 4 11 4L34 4Q40 4 39 10L25 45Q23 49 21 44Z" fill="#eab344" stroke="#f8db8a" stroke-width="2"/><circle cx="22" cy="13" r="3.8" fill="#8e3929"/></svg><button class="wheel-center" id="hub" aria-label="转动美食罗盘"><i data-icon="bowl"></i></button></div></div>
         <div class="spin-area"><span class="speed-lines" aria-hidden="true"></span><button id="spin" class="spin-button"><i data-icon="rotate-cw"></i><span>转动罗盘</span></button><span class="speed-lines right" aria-hidden="true"></span></div>
-        <p id="wheel-caption" class="wheel-caption">点击开转，看看今天的饭搭子</p>
+        <p id="wheel-caption" class="wheel-caption">每次随机抽取一家店、一道菜</p>
       </section>
       <section class="menu-card" aria-labelledby="menu-heading">
         <div class="menu-heading"><div class="menu-title"><i data-icon="receipt"></i><h2 id="menu-heading">候选菜单</h2><span id="menu-count">8 道</span></div><button id="shuffle" class="text-button"><i data-icon="shuffle"></i>换一批</button></div>
@@ -45,7 +45,7 @@
         <div id="pagination" class="pagination"></div>
       </section>
     </div>
-    <footer><div><span class="footer-bowl" data-icon="bowl"></span><b>吃啥罗盘</b><span class="footer-divider">/</span><span>好好吃饭，天天开心</span></div><button id="source-info"><span class="source-dot"></span><span id="source-name">本地演示菜单</span><i data-icon="info"></i></button></footer>
+    <footer><div><span class="footer-bowl" data-icon="bowl"></span><b>吃啥罗盘</b><span class="footer-divider">/</span><span id="footer-stats">64 家示例餐厅 · 384 道菜</span></div><button id="source-info"><span class="source-dot"></span><span id="source-name">本地演示菜单</span><i data-icon="info"></i></button></footer>
   </main>
   <dialog id="dialog"></dialog><div id="toast" role="status" class="toast" hidden></div>
   <script type="module" src="app.js"></script>

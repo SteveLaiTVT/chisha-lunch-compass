@@ -93,7 +93,8 @@ function syncControls(){
   $('source-info').disabled=state.spinning;
   $('location-label').textContent=state.location.label;
   $('spin').querySelector('span').textContent=state.spinning?'正在开转':'转动罗盘';
-  $('wheel-caption').textContent=state.spinning?'罗盘转动中，好味即将揭晓…':state.busy?'正在根据你的偏好筛选…':state.batch.length?'点击开转，看看今天的饭搭子':'放宽筛选条件，给罗盘加道菜';
+  $('wheel-caption').textContent=state.spinning?'罗盘转动中，好味即将揭晓…':state.busy?'正在根据你的偏好筛选…':state.batch.length?'每次随机抽取一家店、一道菜':'放宽筛选条件，给罗盘加道菜';
+  $('footer-stats').textContent=state.dataSource==='demo'?'64 家示例餐厅 · 384 道菜':state.storeCount+' 家符合偏好的餐厅';
   $('source-name').textContent=state.dataSource==='meituan'?'美团附近菜单':'本地演示菜单';
   $('shuffle').innerHTML=icon('shuffle')+(state.busy?'筛选中':'换一批');
   document.querySelector('.menu-card').setAttribute('aria-busy',String(state.busy));
