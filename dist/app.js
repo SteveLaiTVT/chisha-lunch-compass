@@ -68,6 +68,7 @@ function renderMenu(){
   const list=state.batch,start=state.page*4,count=list.length;
   $('menu-count').textContent=count+' 道';
   $('menu-intro').innerHTML=(state.selector==='deepseek'?'DeepSeek 已从 ':'从符合偏好的 ')+'<strong>'+state.matchedCount+'</strong> 道菜中选出 <strong>'+count+'</strong> 道入盘';
+  if(state.selector==='hybrid')$('menu-intro').textContent='DeepSeek 推荐 '+state.aiCount+' 道，按偏好随机补足 '+(count-state.aiCount)+' 道';
   if(!count){
     $('menu-list').innerHTML='<div class="menu-empty">当前条件下没有合适的菜品<button id="relax">调整筛选偏好</button></div>';
     $('relax').onclick=openPreferences;$('pagination').innerHTML='';return;
@@ -187,7 +188,7 @@ $('menu-list').onclick=e=>{
   if(detail)openDetails(state.batch[Number(detail.dataset.detail)]);
   if(fav)toggleFavorite(state.batch[Number(fav.dataset.fav)]);
 };
-$('source-info').onclick=()=>toast((state.dataSource==='demo'?'示例数据：64 家虚构餐厅，384 道菜。':'菜品来自美团授权菜单。')+(state.selector==='deepseek'?'本轮由 DeepSeek 精选。':'本轮按筛选条件随机入盘。'));
+$('source-info').onclick=()=>toast((state.dataSource==='demo'?'示例数据：64 家虚构餐厅，384 道菜。':'菜品来自美团授权菜单。')+(state.selector==='deepseek'?'本轮由 DeepSeek 精选。':state.selector==='hybrid'?'本轮保留 AI 推荐并从其余店铺补选。':'本轮按筛选条件随机入盘。'));
 initializeBatch();renderAll();
 fetch('/api/status').then(r=>r.ok?r.json():null).then(status=>{
   if(!status||typeof status.meituan!=='boolean')return;
