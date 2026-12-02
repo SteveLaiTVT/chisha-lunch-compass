@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#8d251f"><meta name="description" content="按距离、预算、菜系和口味筛选餐点，转动吃啥罗盘，决定今天吃哪家。">
+  <title>吃啥罗盘 · 今天，吃点啥？</title>
+  <link rel="icon" href="assets/mark.svg"><link rel="preload" href="assets/brush.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="dialogs.css">
+</head>
+<body>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="./" aria-label="吃啥罗盘首页"><span class="brand-icon" data-icon="bowl"></span><span class="brand-copy"><strong>吃啥罗盘</strong><small>FOOD COMPASS</small></span></a>
+    <nav aria-label="主导航"><button id="home" class="nav-active"><i data-icon="compass"></i><span>美食罗盘</span></button><button id="favorites"><i data-icon="heart"></i><span>我的收藏</span></button><button id="history"><i data-icon="history"></i><span>抽签记录</span></button></nav>
+    <button class="location-button" id="location"><i data-icon="map-pin"></i><span id="location-label">上海 · 静安寺</span><i data-icon="chevron-down"></i></button>
+  </div></header>
+  <main class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art art-left"><span aria-hidden="true" class="hero-star one">✦</span><img src="assets/hero-bowl.webp" alt=""><span aria-hidden="true" class="hero-star two">✧</span></div>
+      <div class="hero-copy"><div class="title-line"><h1 id="hero-title">今天，吃点啥<span>？</span></h1><span class="hero-seal" aria-hidden="true">宜<br>开饭</span></div><p><span class="rule"></span>选好口味，转动罗盘，让美味替你做决定<span class="rule"></span></p></div>
+      <div class="hero-art art-right"><span aria-hidden="true" class="hero-star one">✧</span><img src="assets/hero-takeaway.webp" alt=""><span aria-hidden="true" class="hero-star two">✦</span></div>
+    </section>
+    <section class="filters" aria-label="餐点筛选">
+      <span class="filter-title"><i data-icon="sliders"></i>筛选偏好</span>
+      <div class="filter-fields">
+        <label class="select-box"><i data-icon="map-pin"></i><select id="distance" aria-label="距离"><option value="">距离不限</option><option value="1">1 公里内</option><option value="3" selected>3 公里内</option><option value="5">5 公里内</option></select><i data-icon="chevron-down"></i></label>
+        <label class="select-box"><i data-icon="wallet"></i><select id="maxPrice" aria-label="预算"><option value="">预算不限</option><option value="20">¥20 以内</option><option value="30">¥30 以内</option><option value="40">¥40 以内</option><option value="50">¥50 以内</option></select><i data-icon="chevron-down"></i></label>
+        <label class="select-box"><i data-icon="utensils"></i><select id="cuisine" aria-label="菜系"><option value="all">全部菜系</option><option>川湘菜</option><option>中式快餐</option><option>日式料理</option><option>粉面</option><option>轻食</option><option>东南亚菜</option><option>粤式点心</option><option>韩式料理</option></select><i data-icon="chevron-down"></i></label>
+        <label class="select-box"><i data-icon="chili"></i><select id="taste" aria-label="口味"><option value="all">口味不限</option><option>不辣</option><option>微辣</option><option>香辣</option></select><i data-icon="chevron-down"></i></label>
+      </div>
+      <button class="advanced" id="preferences"><i data-icon="sparkles"></i>更多偏好</button>
+    </section>
+    <div class="workspace">
+      <section class="wheel-card" aria-labelledby="wheel-heading">
+        <div class="board-frame"></div>
+        <div class="board-top"><h2 id="wheel-heading"><span class="sun-symbol" aria-hidden="true">✴</span> 幸运罗盘</h2><button class="sound-control" id="sound" aria-label="开启转动音效" title="开启转动音效" aria-pressed="false"><i data-icon="volume-x"></i></button></div>
+        <span class="board-spark spark-a" aria-hidden="true">✦</span><span class="board-spark spark-b" aria-hidden="true">✧</span><span class="board-spark spark-c" aria-hidden="true">✦</span><span class="board-spark spark-d" aria-hidden="true">✧</span>
+        <div class="wheel-zone"><div class="wheel" id="wheel"><svg id="dial" viewBox="0 0 440 440" role="img" aria-label="本轮候选菜品罗盘"></svg><svg class="pointer" viewBox="0 0 46 57" aria-hidden="true"><path d="M4 13Q3 5 11 5L34 5Q43 5 41 14L26 51Q23 58 20 51Z" fill="#68301f" stroke="#512c19" stroke-width="3"/><path d="M5 9Q5 4 11 4L34 4Q40 4 39 10L25 45Q23 49 21 44Z" fill="#eab344" stroke="#f8db8a" stroke-width="2"/><circle cx="22" cy="13" r="3.8" fill="#8e3929"/></svg><button class="wheel-center" id="hub" aria-label="转动美食罗盘"><i data-icon="bowl"></i></button></div></div>
+        <div class="spin-area"><span class="speed-lines" aria-hidden="true"></span><button id="spin" class="spin-button"><i data-icon="rotate-cw"></i><span>转动罗盘</span></button><span class="speed-lines right" aria-hidden="true"></span></div>
+        <p id="wheel-caption" class="wheel-caption">点击开转，看看今天的饭搭子</p>
+      </section>
+      <section class="menu-card" aria-labelledby="menu-heading">
+        <div class="menu-heading"><div class="menu-title"><i data-icon="receipt"></i><h2 id="menu-heading">候选菜单</h2><span id="menu-count">8 道</span></div><button id="shuffle" class="text-button"><i data-icon="shuffle"></i>换一批</button></div>
+        <p class="menu-intro" id="menu-intro"></p>
+        <div id="menu-list" class="dish-list" aria-live="polite"></div>
+        <div id="pagination" class="pagination"></div>
+      </section>
+    </div>
+    <footer><div><span class="footer-bowl" data-icon="bowl"></span><b>吃啥罗盘</b><span class="footer-divider">/</span><span>好好吃饭，天天开心</span></div><button id="source-info"><span class="source-dot"></span><span id="source-name">本地演示菜单</span><i data-icon="info"></i></button></footer>
+  </main>
+  <dialog id="dialog"></dialog><div id="toast" role="status" class="toast" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
