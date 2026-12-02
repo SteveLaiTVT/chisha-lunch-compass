@@ -144,10 +144,14 @@ async function rankDishes(env, matches, preference, previousIds, targetCount) {
       ],
     }),
   });
-  if (!response.ok) throw new Error("Selection unavailable");
+  if (!response.ok) {
+    const failure = await response.json().catch(() => ({}));
+    const code = String(failure.error?.code || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 50);
+    throw new Error("deepseek_http_" + response.status + (code ? "_" + code : ""));
+  }
   const completion = await response.json();
   const { ids } = JSON.parse(completion.choices?.[0]?.message?.content || "null");
-  if (!Array.isArray(ids)) throw new Error("Invalid selection");
+  if (!Array.isArray(ids)) throw new Error("deepseek_invalid_json");
 
   const byId = new Map(pool.map(dish => [dish.id, dish]));
   const stores = new Set();
@@ -159,7 +163,7 @@ async function rankDishes(env, matches, preference, previousIds, targetCount) {
     stores.add(dish.storeId);
     if (batch.length === targetCount) return batch;
   }
-  throw new Error("Incomplete selection");
+  throw new Error("deepseek_incomplete_selection");
 }
 
 async function recommend(input, env) {
@@ -170,6 +174,7 @@ async function recommend(input, env) {
     ? input.previousIds.slice(0, 24).map(id => textValue(id, 160)).filter(Boolean) : [];
   const services = configured(env);
   const warnings = [];
+  let selectorIssue;
   let dishes = catalog;
   let dataSource = "demo";
   if (services.meituan) {
@@ -188,12 +193,16 @@ async function recommend(input, env) {
     try {
       batch = await rankDishes(env, matches, preference, previous, Math.min(LIMIT, storeCount));
       selector = "deepseek";
-    } catch {
+    } catch (error) {
+      selectorIssue = /^deepseek_[a-zA-Z0-9_-]+$/.test(error.message)
+        ? error.message : "deepseek_" + error.name;
+      console.warn("Meal selection fallback", selectorIssue);
       warnings.push("智能推荐暂时不可用，已从符合筛选条件的菜品中随机选取。");
     }
   }
   const result = { batch, matchedCount: matches.length, storeCount, dataSource, selector };
   if (warnings.length) result.warning = warnings.join("");
+  if (selectorIssue) result.selectorIssue = selectorIssue;
   return json(result);
 }
 
